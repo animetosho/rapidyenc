@@ -60,6 +60,14 @@ HEDLEY_WARNING("CRC32 acceleration has been disabled due to missing arm_acle.h")
 
 
 
+template <typename T>
+static inline T load_and_advance(const unsigned char** src) {
+	T value;
+	memcpy(&value, *src, sizeof(value));
+	*src += sizeof(value);
+	return value;
+}
+
 #ifdef __aarch64__
 static uint32_t crc32_multiply_arm(uint32_t a, uint32_t b) {
 	// perform PMULL
@@ -158,30 +166,28 @@ static uint32_t arm_crc_calc(uint32_t crc, const unsigned char *src, long len) {
 		crc = CRC_WORD(crc, *(srcW++));
 		crc = CRC_WORD(crc, *(srcW++));
 	}
+	src = (const unsigned char*)srcW;
 	if (len & sizeof(WORD_T)*4) {
-		crc = CRC_WORD(crc, *(srcW++));
-		crc = CRC_WORD(crc, *(srcW++));
-		crc = CRC_WORD(crc, *(srcW++));
-		crc = CRC_WORD(crc, *(srcW++));
+		crc = CRC_WORD(crc, load_and_advance<WORD_T>(&src));
+		crc = CRC_WORD(crc, load_and_advance<WORD_T>(&src));
+		crc = CRC_WORD(crc, load_and_advance<WORD_T>(&src));
+		crc = CRC_WORD(crc, load_and_advance<WORD_T>(&src));
 	}
 	if (len & sizeof(WORD_T)*2) {
-		crc = CRC_WORD(crc, *(srcW++));
-		crc = CRC_WORD(crc, *(srcW++));
+		crc = CRC_WORD(crc, load_and_advance<WORD_T>(&src));
+		crc = CRC_WORD(crc, load_and_advance<WORD_T>(&src));
 	}
 	if (len & sizeof(WORD_T)) {
-		crc = CRC_WORD(crc, *(srcW++));
+		crc = CRC_WORD(crc, load_and_advance<WORD_T>(&src));
 	}
-	src = (const unsigned char*)srcW;
 	
 #ifdef __aarch64__
 	if (len & sizeof(uint32_t)) {
-		crc = __crc32w(crc, _LE32(*((uint32_t *)src)));
-		src += sizeof(uint32_t);
+		crc = __crc32w(crc, _LE32(load_and_advance<uint32_t>(&src)));
 	}
 #endif
 	if (len & sizeof(uint16_t)) {
-		crc = __crc32h(crc, _LE16(*((uint16_t *)src)));
-		src += sizeof(uint16_t);
+		crc = __crc32h(crc, _LE16(load_and_advance<uint16_t>(&src)));
 	}
 	if (len & sizeof(uint8_t))
 		crc = __crc32b(crc, *src);
