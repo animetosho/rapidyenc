@@ -70,7 +70,7 @@ RAPIDYENC_API size_t rapidyenc_encode(const void* __restrict src, void* __restri
  * - src: the source data to encode
  * - dest: where to write the encoded data to. This cannot alias the source data
  * - src_length: the length of the source data to encode. Note that the length of the output buffer is assumed to be large enough (see `rapidyenc_encode_max_length`)
- * - is_end: if not 0, this is the final chunk of the article. Setting this ensures that trailing whitespace is properly escaped
+ * - is_end: if not 0, this is the final chunk of the article. Setting this ensures that trailing whitespace is properly escaped. Note that src_length must be > 0 for this to be effective
  */
 RAPIDYENC_API size_t rapidyenc_encode_ex(int line_size, int* column, const void* __restrict src, void* __restrict dest, size_t src_length, int is_end);
 
