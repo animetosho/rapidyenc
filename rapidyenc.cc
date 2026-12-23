@@ -39,6 +39,7 @@ int rapidyenc_encode_kernel() {
 #endif // !defined(RAPIDYENC_DISABLE_ENCODE)
 
 size_t rapidyenc_encode_max_length(size_t length, int line_size) {
+	if(length == 0) return 0;
 	size_t ret = length * 2    /* all characters escaped */
 		+ 2 /* allocation for offset and that a newline may occur early */
 #if !defined(YENC_DISABLE_AVX256)
